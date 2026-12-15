@@ -1,27 +1,33 @@
-# GTranslate-desktop
-Desktop version of Google Translate
+# GTranslate Desktop
 
-This app is made by using nativefier, npm and ElectronJS
-
-If you want to know details about current release you can take a look at our [Change Log](./CHANGELOG.md)
+GTranslate opens Google Translate in a desktop window with Google and Google Scholar search buttons. On Windows, a keyboard shortcut translates text selected in another app.
 
 ![GTranslate on Windows with Google and Google Scholar search buttons](./resources/images/gtranslate-search.png)
 
-## Build and run from a terminal
+## Install from source
 
-Install Git and Node.js with npm. Clone this repository using the URL in GitHub's **Code** menu, then run the commands below from the checkout. GTranslate needs internet access to open Google Translate.
+Install Git and Node.js with npm. You need internet access to download the build dependencies and use Google Translate.
+
+Open a terminal in the folder where you want to keep the project. Clone the repository and enter its folder.
+
+```sh
+git clone https://github.com/internetkillls/Google-Translate-with-Hotkeys-Like-DeepL.git
+cd Google-Translate-with-Hotkeys-Like-DeepL
+```
+
+If you already have a checkout, open the terminal in the folder containing `package.json`.
 
 ### Windows
 
-Use PowerShell on Windows x64. The build uses the Windows .NET Framework compiler for the shortcut companion.
+Run setup from the checkout in PowerShell on Windows x64. The build uses the Windows .NET Framework compiler for the hotkey companion.
 
 ```powershell
-npm install
-.\build.ps1 -InstallHotkey
-Start-Process '.\Google Translate-win32-x64\Google Translate.exe'
+.\build.ps1 -Setup -InstallHotkey
 ```
 
-Use `.\build.ps1` by itself for a portable build. `-InstallHotkey` starts the companion and adds it to your Windows Startup folder.
+`-Setup` installs the npm dependencies, builds the Windows executables, and opens GTranslate. `-InstallHotkey` starts the companion and adds it to Windows Startup. To set up the desktop app by itself, run `.\build.ps1 -Setup`.
+
+To reopen the app later, double-click `Google Translate.exe` in `Google Translate-win32-x64`. If PowerShell reports that `build.ps1` or `package.json` is missing, enter the checkout folder before running setup.
 
 ### macOS
 
@@ -45,9 +51,9 @@ On macOS and Linux, `bash build.sh build/desktop-next` builds into a new directo
 
 ## Translate selected text on Windows
 
-Select text in another application. Hold `Ctrl+Shift`, tap `C` twice within 650 ms, then release the keys. GTranslate opens and translates up to 5,000 characters using the languages selected in Google Translate. The companion tries `Ctrl+Insert` first and falls back to a single `Ctrl+C` if the clipboard stays unchanged. It passes the copied text to GTranslate on your computer, and Google Translate processes the translation online.
+Select text in another app. Hold `Ctrl+Shift`, tap `C` twice within 650 ms, then release the keys. GTranslate opens and translates up to 5,000 characters using the languages selected in Google Translate. The companion copies the selection to the clipboard, and Google Translate processes it online.
 
-`-InstallHotkey` starts the companion now and at each Windows sign-in. Its **GTranslate Hotkey** tray menu lets you pause it or switch to `Ctrl+Shift+F9` twice. Windows reserves the selected combination while the companion is enabled. To remove startup launch, exit the companion and remove the **GTranslate Hotkey** shortcut from your Windows Startup folder.
+Use the **GTranslate Hotkey** tray menu to pause the shortcut or switch to `Ctrl+Shift+F9` twice. Windows reserves the selected combination while the companion is active. To turn off automatic launch, exit the companion and remove the **GTranslate Hotkey** shortcut from your Windows Startup folder.
 
 ## Search from GTranslate
 
@@ -55,20 +61,8 @@ The **Google** and **Google Scholar** buttons search the selected text or, when 
 
 ![Windows demo showing selected text translated with the hotkey, then searched in Google and Google Scholar](./resources/images/gtranslate-windows-demo.gif)
 
-## Checks
+## Development
 
-Run `npm test` to check search URL routing.
+Run `npm test` from the checkout to check search URL routing. On Windows, run `.\build.ps1` with the npm dependencies installed to build the executables.
 
-## Packaging
-You can make setup file with Inno-setup script provided.
-To execute it, you can use:
-
-```
-sh node_modules/.bin/innosetup-compiler resources/scripts/installer.iss
-```
-
-Enjoy :smile:
-
-Feel free to contribute.
-
-License: [MIT](./LICENSE)
+See the [changelog](./CHANGELOG.md) and [MIT license](./LICENSE).

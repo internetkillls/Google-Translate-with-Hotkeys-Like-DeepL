@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param([switch]$InstallHotkey)
+param(
+    [switch]$InstallHotkey,
+    [switch]$Setup
+)
 
 $ErrorActionPreference = 'Stop'
 $root = (Get-Item -LiteralPath $PSScriptRoot).FullName
@@ -14,9 +17,6 @@ $helperName = 'GTranslate Hotkey.exe'
 $nativefier = Join-Path $root 'node_modules/nativefier/package.json'
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 
-if (!(Test-Path -LiteralPath $nativefier -PathType Leaf)) {
-    throw 'Run npm install from the GTranslate repository before building.'
-}
 if (!(Test-Path -LiteralPath $compiler -PathType Leaf)) {
     throw 'The Windows .NET Framework compiler is required to build GTranslate Hotkey.'
 }
@@ -31,6 +31,17 @@ foreach ($path in @($output, $stagedApp, $previousApp)) {
     if (![IO.Path]::GetFullPath($path).StartsWith("$root\", [StringComparison]::OrdinalIgnoreCase)) {
         throw "Build path is outside the repository: $path"
     }
+}
+
+if ($Setup) {
+    $npm = Get-Command -Name 'npm.cmd', 'npm.exe' -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (!$npm) { throw 'Install Node.js with npm, then reopen PowerShell.' }
+    & $npm.Source --prefix $root install
+    if ($LASTEXITCODE -ne 0) { throw "npm install exited with code $LASTEXITCODE." }
+}
+if (!(Test-Path -LiteralPath $nativefier -PathType Leaf)) {
+    throw 'Run .\build.ps1 -Setup, or run npm install from the GTranslate repository before building.'
 }
 
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
@@ -92,5 +103,8 @@ if ($InstallHotkey) {
 }
 if ($InstallHotkey -or $runningHelper.Count) {
     Start-Process -FilePath $helper -WorkingDirectory $output -WindowStyle Hidden
+}
+if ($Setup) {
+    Start-Process -FilePath $exe -WorkingDirectory $output
 }
 Write-Output "Built $exe"
